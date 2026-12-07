@@ -84,3 +84,17 @@ def test_http_route_returns_filtered_json(tmp_path, monkeypatch):
     empty = client.get("/jobs?q=missing")
     assert empty.status_code == 200
     assert empty.get_json() == []
+
+
+def test_root_describes_the_api_and_links_to_a_working_search():
+    client = app.app.test_client()
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.is_json
+    info = response.get_json()
+    assert "Welcome" in info["message"]
+    assert {"GET /", "GET /jobs"} <= info["endpoints"].keys()
+    assert info["example"] == "/jobs?city=Pune&q=analyst"
+    example = client.get(info["example"])
+    assert example.status_code == 200
+    assert isinstance(example.get_json(), list)
